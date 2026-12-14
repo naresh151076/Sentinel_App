@@ -303,6 +303,17 @@ work and adapts — it never walks the user through a fixed stepper.
   answers map onto the on-screen actions ("yes, pseudonymised",
   "submit it").
 - Unsupported browser → toast (`VOICE_COPY.unsupported`), never a dead button.
+- **A voice session is framed as a call.** The `VoiceBar` shows "Voice call"
+  with a running timer (`0:42`), live status / transcript, mute and a red
+  hang-up. The thread logs `CallEvent` markers, centred between turns:
+  *Voice call started · 14:02* and *Voice call ended · 2:34 · 14:05*
+  (*couldn't connect* + toast if the mic is blocked).
+- **Entry screens** (Home, empty New Request) open with `IntakeHeading`:
+  a quiet "Bonjour, {firstName}" eyebrow and the display statement with
+  its key word in red. No decorative brand marks (bars, squares) — they
+  read as a condensed SG logo; the official logo is the only brand device. Left-aligned on phones, centred from `md`. New Request offers
+  `StarterCards`: the pilot scenario as the featured black card, the rest
+  grey; tapping one sends it.
 - Prototype speech = browser Web Speech API (`lib/speech.ts`); a real
   streaming STT/TTS connector replaces those hooks without UI changes.
 
@@ -311,7 +322,7 @@ work and adapts — it never walks the user through a fixed stepper.
 ### `src/components/ui/` — primitives (generic, `cva` variants)
 | Component | Variants / props | Use for |
 |---|---|---|
-| `Button` | `default` (red) · `ink` (black) · `outline` (white) · `secondary` (grey) · `ghost` · `link` · `destructive`; sizes `xs sm default lg icon*`, `icon-touch` (44px on phones) | Every action. Pill-shaped |
+| `Button` | `default` (red) · `ink` (black) · `outline` (white) · `secondary` (grey) · `ghost` · `suggestion` (quiet prompt chip: no fill, muted text — for suggestions under an input, so the input stays the focus) · `link` · `destructive`; sizes `xs sm default lg icon*`, `icon-touch` (44px on phones) | Every action. Pill-shaped |
 | `Badge` | `neutral attention success warning inverse destructive default secondary outline`; size `default lg` | Status / count pills |
 | `Card` (+ `Header Title Description Action Content Footer`) | `tone: default muted surface attention inverse`, `size: sm default lg`, `interactive`, `asChild` | Every content group; clickable tiles via `asChild` |
 | `Item` (+ `Group Media Content Title Description Actions`) | `variant: plain muted surface`, `size: default sm flush`, `align`, `interactive`, `asChild` | Any "icon + text + action" row or tile |
@@ -344,7 +355,9 @@ work and adapts — it never walks the user through a fixed stepper.
 | `ChatBubble` / `ChatThread` | Conversation turns (user = black, Sentinel = grey) |
 | `Composer` | Chat input; `variant: hero pinned`; with `onVoice`, an ink icon-only voice button sits next to send; long placeholders shorten on phones |
 | `StreamingText` | Sentinel replies type in word by word (text mode) or in step with its voice (`wordsPerSecond`); caret while streaming; honours reduced motion |
-| `VoiceBar` | Replaces the composer in voice mode: orb, live transcript, mute, end |
+| `VoiceBar` | In-call strip replacing the composer: orb, "Voice call" + timer, live transcript, mute, red hang-up |
+| `CallEvent` | Call-log marker in a thread: started / ended (+ duration) / failed, with time |
+| `IntakeHeading` | Entry-screen statement: greeting eyebrow, display title with red key word |
 | `HighlightedText` | Render `ReplySegment[]` with emphasised segments |
 | `EvidenceGrid` | Grid of source/evidence tiles; `tone: muted` (canvas) / `surface` (in a card) |
 | `SectionHeader` / `Section` | Titled group placed directly on the canvas |
@@ -363,7 +376,8 @@ work and adapts — it never walks the user through a fixed stepper.
 
 ### `src/lib/` — hooks & helpers (no data access)
 `cn` (tailwind-merge aware of `type-*`), `useBreakpoint` / `useMediaQuery`,
-`usePersistentFlag` (localStorage flag), `useVoiceConversation` +
+`usePersistentFlag` (localStorage flag), `useElapsedSeconds` (call timer),
+`formatDuration` / `formatClockTime` (`format.ts`), `useVoiceConversation` +
 `speech.ts` (Web Speech wrappers), `getParentNavItem` (breadcrumbs).
 
 ### Domain → visual mapping

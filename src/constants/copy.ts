@@ -1,7 +1,18 @@
+import type { ReplySegment } from "@/models/interpreted-request";
+
 export const WORKSPACE_LABEL = "My workspace" as const;
 
+/** Shared by the conversation entry screens (Home, empty New Request). */
+export const INTAKE_COPY = {
+  greeting: "Bonjour",
+} as const;
+
 export const HOME_COPY = {
-  heroTitle: "What do you want to do with data?",
+  heroTitle: [
+    { text: "What do you want to do with " },
+    { text: "data", emphasis: true },
+    { text: "?" },
+  ] satisfies ReplySegment[],
   heroPlaceholder:
     "e.g. I want to use customer purchase data for a loyalty programme in France",
   panelTitle: "Overview",
@@ -13,7 +24,11 @@ export const HOME_COPY = {
 } as const;
 
 export const NEW_REQUEST_COPY = {
-  emptyTitle: "What do you need to do with data?",
+  emptyTitle: [
+    { text: "What do you need to do with " },
+    { text: "data", emphasis: true },
+    { text: "?" },
+  ] satisfies ReplySegment[],
   panelTitle: "Request draft",
   sections: {
     details: "Details",
@@ -146,7 +161,7 @@ export const ASSESSMENT_COPY = {
 
 export const VOICE_COPY = {
   start: "Talk to Sentinel",
-  end: "End voice mode",
+  end: "End call",
   mute: "Mute microphone",
   unmute: "Unmute microphone",
   states: {
@@ -157,4 +172,11 @@ export const VOICE_COPY = {
   },
   muted: "Microphone muted",
   unsupported: "Voice mode needs Chrome, Edge or Safari with microphone access.",
+  denied: "Microphone access is blocked. Allow it in your browser to talk to Sentinel.",
+  callLabel: "Voice call",
+  events: {
+    started: "Voice call started",
+    ended: "Voice call ended",
+    failed: "Voice call couldn't connect",
+  },
 } as const;

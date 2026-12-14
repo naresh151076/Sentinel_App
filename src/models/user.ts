@@ -1,5 +1,7 @@
 export interface CurrentUser {
   name: string;
+  /** Used for the greeting. */
+  firstName: string;
   initials: string;
   location: string;
   role: string;

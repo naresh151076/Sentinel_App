@@ -20,6 +20,10 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-accent aria-expanded:bg-accent",
         ghost:
           "text-foreground hover:bg-muted hover:text-ink aria-expanded:bg-muted aria-expanded:text-ink",
+        // Quiet prompt chip: no fill, regular weight, muted — recedes behind
+        // the input it serves; fills grey and darkens to ink on hover.
+        suggestion:
+          "font-normal text-muted-foreground hover:bg-muted hover:text-ink [&_svg]:text-muted-foreground hover:[&_svg]:text-ink",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:ring-destructive/20",
         link: "h-auto px-0 text-primary underline-offset-4 hover:underline",

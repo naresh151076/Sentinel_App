@@ -9,6 +9,7 @@ import { HOME_COPY } from "@/constants/copy";
 import {
   getAttentionItems,
   getCommonPatterns,
+  getCurrentUser,
   getGovernanceStats,
   getMonitoringNote,
   getRecentRequests,
@@ -21,17 +22,19 @@ export default async function AskSentinelPage() {
     recentRequests,
     attentionItems,
     monitoringNote,
+    user,
   ] = await Promise.all([
     getCommonPatterns(),
     getGovernanceStats(),
     getRecentRequests(),
     getAttentionItems(),
     getMonitoringNote(),
+    getCurrentUser(),
   ]);
 
   return (
     <Page fill>
-      <AskSentinelWorkspace patterns={patterns} />
+      <AskSentinelWorkspace patterns={patterns} firstName={user.firstName} />
       <SidePanel
         title={HOME_COPY.panelTitle}
         sections={[

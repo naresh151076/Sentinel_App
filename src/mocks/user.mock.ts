@@ -4,6 +4,7 @@ import type { CurrentUser } from "@/models/user";
 
 export const MOCK_CURRENT_USER: CurrentUser = {
   name: "Amélie Martin",
+  firstName: "Amélie",
   initials: "AM",
   location: "France",
   role: "Data requester",

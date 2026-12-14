@@ -13,7 +13,13 @@ import type { UsagePattern } from "@/models/pattern";
  * Home main column: the intake entry point only. Submitting hands the text
  * to New Request, which owns the one and only conversation.
  */
-export function AskSentinelWorkspace({ patterns }: { patterns: UsagePattern[] }) {
+export function AskSentinelWorkspace({
+  patterns,
+  firstName,
+}: {
+  patterns: UsagePattern[];
+  firstName?: string;
+}) {
   const router = useRouter();
   const [draft, setDraft] = useState("");
 
@@ -31,6 +37,7 @@ export function AskSentinelWorkspace({ patterns }: { patterns: UsagePattern[] })
     <div className="flex h-full min-h-0 flex-col">
       <AskSentinelHero
         patterns={patterns}
+        firstName={firstName}
         draft={draft}
         onDraftChange={setDraft}
         onSubmit={handleSubmit}

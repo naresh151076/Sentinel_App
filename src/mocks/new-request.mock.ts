@@ -4,9 +4,24 @@ import type { NewRequestScenario } from "@/models/new-request";
 
 export const NEW_REQUEST_SCENARIO: NewRequestScenario = {
   suggestions: [
-    "Use FR card transactions for a loyalty model",
-    "Train a churn model on retail customer data",
-    "Give marketing access to transaction history",
+    {
+      id: "loyalty",
+      label: "Use FR card transactions for a loyalty model",
+      pattern: "Data usage · pre-approved",
+      icon: "target",
+    },
+    {
+      id: "churn",
+      label: "Train a churn model on retail customer data",
+      pattern: "AI / model training",
+      icon: "cpu",
+    },
+    {
+      id: "marketing",
+      label: "Give marketing access to transaction history",
+      pattern: "Access review",
+      icon: "users",
+    },
   ],
   firstReplyId: "clarify-pseudonymisation",
   replies: [

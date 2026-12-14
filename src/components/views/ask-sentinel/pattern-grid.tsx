@@ -21,7 +21,7 @@ export function PatternGrid({
       {patterns.map((pattern) => (
         <Button
           key={pattern.id}
-          variant="secondary"
+          variant="suggestion"
           size="sm"
           onClick={() => onSelect?.(pattern)}
         >
@@ -29,7 +29,7 @@ export function PatternGrid({
           {pattern.label}
         </Button>
       ))}
-      <Button variant="ghost" size="sm" asChild>
+      <Button variant="suggestion" size="sm" asChild>
         <Link href={ROUTES.patternsLibrary}>
           All patterns
           <ArrowRight />

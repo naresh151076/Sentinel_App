@@ -1,3 +1,4 @@
+import { IntakeHeading } from "@/components/shared/intake-heading";
 import { Composer } from "@/components/shared/composer";
 import { PatternGrid } from "@/components/views/ask-sentinel/pattern-grid";
 import { HOME_COPY } from "@/constants/copy";
@@ -5,6 +6,7 @@ import type { UsagePattern } from "@/models/pattern";
 
 interface AskSentinelHeroProps {
   patterns: UsagePattern[];
+  firstName?: string;
   draft: string;
   onDraftChange: (value: string) => void;
   onSubmit: (value: string) => void;
@@ -19,6 +21,7 @@ interface AskSentinelHeroProps {
  */
 export function AskSentinelHero({
   patterns,
+  firstName,
   draft,
   onDraftChange,
   onSubmit,
@@ -26,8 +29,9 @@ export function AskSentinelHero({
 }: AskSentinelHeroProps) {
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-4 md:justify-center md:gap-6 md:pb-16">
-      <div className="flex flex-1 items-center justify-center md:flex-none">
-        <h1 className="type-display text-center text-balance">{HOME_COPY.heroTitle}</h1>
+      {/* Statement stands apart (40 → 48px); composer + pills stay one group (24px). */}
+      <div className="flex flex-1 flex-col justify-center md:mb-4 md:flex-none md:items-center lg:mb-6">
+        <IntakeHeading title={HOME_COPY.heroTitle} firstName={firstName} />
       </div>
       <div className="order-3 md:order-2">
         <Composer

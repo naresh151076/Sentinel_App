@@ -7,28 +7,44 @@ import { Button } from "@/components/ui/button";
 import { Page } from "@/components/layout/page";
 import { ChatBubble, ChatThread } from "@/components/shared/chat-bubble";
 import { Composer } from "@/components/shared/composer";
+import { CallEvent } from "@/components/shared/call-event";
+import { IntakeHeading } from "@/components/shared/intake-heading";
 import { StreamingText } from "@/components/shared/streaming-text";
 import { VoiceBar } from "@/components/shared/voice-bar";
 import { RequestDraftPanel } from "@/components/views/new-request/request-draft-panel";
+import { StarterCards } from "@/components/views/new-request/starter-cards";
 import { WorkTrace } from "@/components/views/new-request/work-trace";
 import { NEW_REQUEST_COPY, VOICE_COPY } from "@/constants/copy";
 import { ROUTES } from "@/constants/routes";
 import { SPEECH_WORDS_PER_SECOND } from "@/lib/speech";
-import { useVoiceConversation } from "@/lib/use-voice-conversation";
-import type { InterpretedRequest, ReplySegment } from "@/models/interpreted-request";
-import type { NewRequestScenario, QuickReply, SentinelReply } from "@/models/new-request";
+import {
+  useVoiceConversation,
+  type VoiceEndReason,
+} from "@/lib/use-voice-conversation";
+import type { CallEvent as CallEventModel } from "@/models/conversation";
+import type {
+  InterpretedRequest,
+  ReplySegment,
+} from "@/models/interpreted-request";
+import type {
+  NewRequestScenario,
+  QuickReply,
+  SentinelReply,
+} from "@/models/new-request";
 
 interface NewRequestFlowProps {
   /** What the user typed on Home (?message=…), if anything. */
   initialMessage?: string;
   /** Open straight into voice mode (Home's voice button). */
   startVoice?: boolean;
+  /** For the greeting on the empty screen. */
+  firstName?: string;
   scenario: NewRequestScenario;
   interpreted: InterpretedRequest;
 }
 
 /** A turn in the thread. Sentinel turns carry plain text or emphasised segments. */
-interface Turn {
+interface MessageTurn {
   id: string;
   role: "user" | "sentinel";
   content: string | ReplySegment[];
@@ -36,12 +52,28 @@ interface Turn {
   trace?: boolean;
 }
 
-function sentinelTurn(id: string, reply: SentinelReply): Turn {
-  return { id, role: "sentinel", content: reply.segments, trace: reply.showTrace };
+/** A call-log marker (voice call started / ended). */
+interface EventTurn {
+  id: string;
+  role: "event";
+  event: CallEventModel;
 }
 
-function plainText(content: Turn["content"]): string {
-  return typeof content === "string" ? content : content.map((part) => part.text).join("");
+type Turn = MessageTurn | EventTurn;
+
+function sentinelTurn(id: string, reply: SentinelReply): MessageTurn {
+  return {
+    id,
+    role: "sentinel",
+    content: reply.segments,
+    trace: reply.showTrace,
+  };
+}
+
+function plainText(content: MessageTurn["content"]): string {
+  return typeof content === "string"
+    ? content
+    : content.map((part) => part.text).join("");
 }
 
 /** Voice shortcuts: map a spoken answer onto the on-screen action. */
@@ -65,6 +97,7 @@ function intake(text: string, reply: SentinelReply): Turn[] {
 export function NewRequestFlow({
   initialMessage,
   startVoice,
+  firstName,
   scenario,
   interpreted,
 }: NewRequestFlowProps) {
@@ -89,7 +122,7 @@ export function NewRequestFlow({
     endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [turns.length]);
 
-  const hasIntake = turns.length > 0;
+  const hasIntake = turns.some((turn) => turn.role === "user");
   const fields = interpreted.fields.map((field) => ({
     ...field,
     value: field.value ?? fills[field.id],
@@ -101,13 +134,17 @@ export function NewRequestFlow({
 
   function handleSend(text: string) {
     if (!hasIntake) {
-      setTurns(intake(text, firstReply));
+      setTurns((current) => [...current, ...intake(text, firstReply)]);
       setActive(firstReply);
     } else {
       setTurns((current) => [
         ...current,
         { id: crypto.randomUUID(), role: "user", content: text },
-        { id: crypto.randomUUID(), role: "sentinel", content: scenario.acknowledgement },
+        {
+          id: crypto.randomUUID(),
+          role: "sentinel",
+          content: scenario.acknowledgement,
+        },
       ]);
     }
     setInput("");
@@ -118,7 +155,9 @@ export function NewRequestFlow({
     if (!next) return;
     setFills((current) => ({
       ...current,
-      ...Object.fromEntries(option.fills.map((fill) => [fill.fieldId, fill.value])),
+      ...Object.fromEntries(
+        option.fills.map((fill) => [fill.fieldId, fill.value]),
+      ),
     }));
     setTurns((current) => [
       ...current,
@@ -140,20 +179,56 @@ export function NewRequestFlow({
 
   /** A spoken turn: answers the open question or submits when it can, else is a message. */
   function handleUtterance(text: string) {
-    const options = active?.outcome === "clarify" ? (active.quickReplies ?? []) : [];
+    const options =
+      active?.outcome === "clarify" ? (active.quickReplies ?? []) : [];
     const yes = SAYS_YES.test(text);
     const no = SAYS_NO.test(text) && !yes;
     if (options.length > 1 && (yes || no)) {
       handleQuickReply(options[yes ? 0 : 1]);
     } else if (submitLabel && SAYS_SUBMIT.test(text)) {
-      setTurns((current) => [...current, { id: crypto.randomUUID(), role: "user", content: text }]);
+      setTurns((current) => [
+        ...current,
+        { id: crypto.randomUUID(), role: "user", content: text },
+      ]);
       handleSubmit();
     } else {
       handleSend(text);
     }
   }
 
-  const voice = useVoiceConversation({ onUtterance: handleUtterance });
+  // Call log: every voice call is framed in the thread with start, end and duration.
+  const callStartRef = useRef<number>(0);
+
+  function logCall(event: CallEventModel) {
+    setTurns((current) => [
+      ...current,
+      { id: crypto.randomUUID(), role: "event", event },
+    ]);
+  }
+
+  function handleCallStart() {
+    callStartRef.current = Date.now();
+    logCall({ kind: "started", at: new Date().toISOString() });
+  }
+
+  function handleCallEnd(reason: VoiceEndReason) {
+    if (reason === "denied") {
+      toast.error(VOICE_COPY.denied);
+      logCall({ kind: "failed", at: new Date().toISOString() });
+      return;
+    }
+    logCall({
+      kind: "ended",
+      at: new Date().toISOString(),
+      durationSeconds: Math.round((Date.now() - callStartRef.current) / 1000),
+    });
+  }
+
+  const voice = useVoiceConversation({
+    onUtterance: handleUtterance,
+    onStart: handleCallStart,
+    onEnd: handleCallEnd,
+  });
   const voiceOn = voice.state !== "off";
 
   function handleVoice() {
@@ -170,10 +245,17 @@ export function NewRequestFlow({
   }, [startVoice, voice]);
 
   // In voice mode Sentinel says each new reply aloud while it types.
-  const lastTurn = turns[turns.length - 1];
+  const lastTurn = turns.findLast(
+    (turn): turn is MessageTurn => turn.role !== "event",
+  );
   const spokenId = useRef<string>(undefined);
   useEffect(() => {
-    if (!voiceOn || lastTurn?.role !== "sentinel" || spokenId.current === lastTurn.id) return;
+    if (
+      !voiceOn ||
+      lastTurn?.role !== "sentinel" ||
+      spokenId.current === lastTurn.id
+    )
+      return;
     spokenId.current = lastTurn.id;
     void voice.speak(plainText(lastTurn.content));
   }, [lastTurn, voiceOn, voice]);
@@ -193,31 +275,43 @@ export function NewRequestFlow({
       {/* One centred reading column: comfortable line length on any width. */}
       <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-4">
         <div className="scrollbar-hide flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pt-4">
-          {hasIntake ? (
+          {turns.length > 0 ? (
             <ChatThread>
-              {turns.map((turn, index) => (
-                <ChatBubble key={turn.id} role={turn.role}>
-                  {turn.role === "user" ? (
-                    plainText(turn.content)
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      {turn.trace ? <WorkTrace interpreted={interpreted} /> : null}
-                      <p>
-                        {/* Only the newest reply animates; in voice it keeps pace with speech. */}
-                        <StreamingText
-                          content={turn.content}
-                          stream={index === turns.length - 1}
-                          wordsPerSecond={voiceOn ? SPEECH_WORDS_PER_SECOND : undefined}
-                        />
-                      </p>
-                    </div>
-                  )}
-                </ChatBubble>
-              ))}
+              {turns.map((turn) =>
+                turn.role === "event" ? (
+                  <CallEvent key={turn.id} event={turn.event} />
+                ) : (
+                  <ChatBubble key={turn.id} role={turn.role}>
+                    {turn.role === "user" ? (
+                      plainText(turn.content)
+                    ) : (
+                      <div className="flex flex-col gap-2">
+                        {turn.trace ? (
+                          <WorkTrace interpreted={interpreted} />
+                        ) : null}
+                        <p>
+                          {/* Only the newest reply animates; in voice it keeps pace with speech. */}
+                          <StreamingText
+                            content={turn.content}
+                            stream={turn.id === lastTurn?.id}
+                            wordsPerSecond={
+                              voiceOn ? SPEECH_WORDS_PER_SECOND : undefined
+                            }
+                          />
+                        </p>
+                      </div>
+                    )}
+                  </ChatBubble>
+                ),
+              )}
             </ChatThread>
-          ) : (
-            <div className="flex flex-1 items-center justify-center">
-              <h1 className="type-title text-center">{NEW_REQUEST_COPY.emptyTitle}</h1>
+          ) : null}
+          {hasIntake ? null : (
+            <div className="flex flex-1 flex-col justify-center md:items-center">
+              <IntakeHeading
+                title={NEW_REQUEST_COPY.emptyTitle}
+                firstName={firstName}
+              />
             </div>
           )}
 
@@ -242,25 +336,19 @@ export function NewRequestFlow({
           ) : null}
           {submittedId ? (
             <Button variant="secondary" className="self-start" asChild>
-              <Link href={ROUTES.assessments}>{NEW_REQUEST_COPY.viewAssessment}</Link>
+              <Link href={ROUTES.assessments}>
+                {NEW_REQUEST_COPY.viewAssessment}
+              </Link>
             </Button>
           ) : null}
           <div ref={endRef} />
         </div>
 
         {!hasIntake ? (
-          <div className="flex flex-wrap justify-center gap-2">
-            {scenario.suggestions.map((suggestion) => (
-              <Button
-                key={suggestion}
-                variant="secondary"
-                size="sm"
-                onClick={() => setInput(suggestion)}
-              >
-                {suggestion}
-              </Button>
-            ))}
-          </div>
+          <StarterCards
+            starters={scenario.suggestions}
+            onSelect={(starter) => handleSend(starter.label)}
+          />
         ) : null}
 
         {voiceOn ? (
@@ -268,6 +356,7 @@ export function NewRequestFlow({
             state={voice.state}
             interim={voice.interim}
             muted={voice.muted}
+            startedAt={voice.startedAt}
             onToggleMute={voice.toggleMute}
             onEnd={voice.stop}
           />

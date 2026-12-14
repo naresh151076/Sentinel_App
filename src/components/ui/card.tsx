@@ -30,6 +30,7 @@ const cardVariants = cva(
       { tone: "surface", interactive: true, className: "hover:bg-muted" },
       { tone: "muted", interactive: true, className: "hover:bg-accent" },
       { tone: "attention", interactive: true, className: "hover:bg-primary/10" },
+      { tone: "inverse", interactive: true, className: "hover:bg-ink/85" },
     ],
     defaultVariants: { tone: "default", interactive: false },
   }

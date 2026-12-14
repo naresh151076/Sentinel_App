@@ -1,3 +1,4 @@
+import type { IconName } from "@/models/icon";
 import type { ReplySegment } from "@/models/interpreted-request";
 
 /**
@@ -41,10 +42,20 @@ export interface SentinelReply {
   submission?: SubmissionResult;
 }
 
+/** A one-tap conversation starter on the empty screen. */
+export interface Starter {
+  id: string;
+  /** The request, sent as the user's first message. */
+  label: string;
+  /** The governance pattern it maps to. */
+  pattern: string;
+  icon: IconName;
+}
+
 /** The conversation script the prototype plays back. */
 export interface NewRequestScenario {
   /** Starters offered on an empty conversation. */
-  suggestions: string[];
+  suggestions: Starter[];
   /** Sentinel's first reply to any intake message. */
   firstReplyId: string;
   replies: SentinelReply[];
