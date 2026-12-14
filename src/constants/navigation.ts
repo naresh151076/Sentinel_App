@@ -1,15 +1,7 @@
-import {
-  Activity,
-  ClipboardCheck,
-  FileText,
-  Home,
-  LayoutTemplate,
-  Plus,
-  ShieldCheck,
-  BarChart3,
-} from "lucide-react";
 import { ROUTES } from "@/constants/routes";
-import type { NavGroup, NavItem } from "@/models/navigation";
+import type { ThemeId } from "@/constants/design-tokens";
+import type { IconName } from "@/models/icon";
+import type { AccountMenuItem, NavGroup, NavItem } from "@/models/navigation";
 
 export const NAV_GROUP_LABELS: Record<NavGroup, string> = {
   workspace: "Workspace",
@@ -20,49 +12,70 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "Home",
     href: ROUTES.home,
-    icon: Home,
+    icon: "home",
     group: "workspace",
   },
   {
     label: "New request",
     href: ROUTES.newRequest,
-    icon: Plus,
+    icon: "plus",
     group: "workspace",
   },
   {
     label: "My requests",
     href: ROUTES.myRequests,
-    icon: FileText,
+    icon: "file-text",
     group: "workspace",
   },
   {
     label: "Assessments",
     href: ROUTES.assessments,
-    icon: ClipboardCheck,
+    icon: "clipboard-check",
     group: "workspace",
   },
   {
     label: "Monitoring",
     href: ROUTES.monitoring,
-    icon: Activity,
+    icon: "activity",
     group: "workspace",
   },
   {
     label: "Patterns library",
     href: ROUTES.patternsLibrary,
-    icon: LayoutTemplate,
+    icon: "layout-template",
     group: "knowledge",
   },
   {
     label: "Policies & controls",
     href: ROUTES.policiesAndControls,
-    icon: ShieldCheck,
+    icon: "shield-check",
     group: "knowledge",
   },
   {
     label: "Reports",
     href: ROUTES.reports,
-    icon: BarChart3,
+    icon: "bar-chart-3",
     group: "knowledge",
   },
 ];
+
+/** Account menu (opened from the user row in the sidebar). */
+export const ACCOUNT_MENU: AccountMenuItem[] = [
+  { id: "profile", label: "Profile", icon: "user" },
+  { id: "preferences", label: "Preferences", icon: "settings" },
+  { id: "notifications", label: "Notification settings", icon: "bell" },
+  { id: "help", label: "Help & support", icon: "help-circle" },
+];
+
+/** Appearance choices in the account menu (ids match THEMES). */
+export const THEME_OPTIONS: { id: ThemeId; label: string; icon: IconName }[] = [
+  { id: "light", label: "Light", icon: "sun" },
+  { id: "dark", label: "Dark", icon: "moon" },
+  { id: "system", label: "System", icon: "laptop" },
+];
+
+export const ACCOUNT_SIGN_OUT: AccountMenuItem = {
+  id: "sign-out",
+  label: "Sign out",
+  icon: "log-out",
+};

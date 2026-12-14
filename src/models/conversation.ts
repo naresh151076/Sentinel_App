@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { IconName } from "@/models/icon";
 
 export type ChatMessageRole = "user" | "sentinel";
 
@@ -8,34 +8,11 @@ export interface ChatMessage {
   text: string;
 }
 
-export type AnalysisCardTone = "default" | "attention";
-
-export interface AnalysisCard {
-  icon: LucideIcon;
-  label: string;
-  title: string;
-  description: string;
-  tone?: AnalysisCardTone;
-}
-
+/** A metadata source Sentinel pulled evidence from. */
 export interface EvidenceItem {
   id: string;
-  icon: LucideIcon;
+  icon: IconName;
   label: string;
   sublabel: string;
 }
 
-export interface NextStepRecommendation {
-  icon: LucideIcon;
-  text: string;
-  actionLabel: string;
-}
-
-export interface EvidencePackBundle {
-  understandingText: string;
-  understandingBoldFragment: string;
-  confidencePercent: number;
-  cards: AnalysisCard[];
-  evidenceItems: EvidenceItem[];
-  nextStep: NextStepRecommendation;
-}

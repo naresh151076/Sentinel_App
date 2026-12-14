@@ -1,80 +1,46 @@
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
-import { AssessmentHeader } from "@/components/views/assessments/assessment-header";
-import { DecisionBasisCard } from "@/components/views/assessments/decision-basis-card";
-import { RiskRecommendationCard } from "@/components/views/assessments/risk-recommendation-card";
-import { KeyEvidenceGrid } from "@/components/views/assessments/key-evidence-grid";
-import { ApprovalPathStepper } from "@/components/views/assessments/approval-path-stepper";
-import { NextStepBanner } from "@/components/views/assessments/next-step-banner";
-import { RequiredApprovalsList } from "@/components/views/assessments/required-approvals-list";
+import { Page } from "@/components/layout/page";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApplicablePoliciesList } from "@/components/views/assessments/applicable-policies-list";
+import { AssessmentHeader } from "@/components/views/assessments/assessment-header";
+import { AssessmentSummary } from "@/components/views/assessments/assessment-summary";
 import { EvidenceList } from "@/components/views/assessments/evidence-list";
 import { HistoryTimeline } from "@/components/views/assessments/history-timeline";
-import { getAssessment } from "@/controllers/assessment.controller";
+import { RequiredApprovalsList } from "@/components/views/assessments/required-approvals-list";
+import { ASSESSMENT_COPY } from "@/constants/copy";
+import { getAssessment } from "@/controllers";
 
-export default function AssessmentsPage() {
-  const assessment = getAssessment();
+export default async function AssessmentsPage() {
+  const assessment = await getAssessment();
 
   return (
-    <main className="flex-1 overflow-y-auto p-8">
-      <div className="flex flex-col gap-6">
-        <AssessmentHeader header={assessment.header} />
+    <Page>
+      <AssessmentHeader header={assessment.header} />
 
-        <Tabs defaultValue="summary">
-          <TabsList variant="line" className="border-b border-gray-200">
-            <TabsTrigger value="summary">Assessment Summary</TabsTrigger>
-            <TabsTrigger value="approvals">Required Approvals</TabsTrigger>
-            <TabsTrigger value="policies">Applicable Policies</TabsTrigger>
-            <TabsTrigger value="evidence">Evidence</TabsTrigger>
-            <TabsTrigger value="history">History &amp; Changes</TabsTrigger>
-          </TabsList>
+      <Tabs defaultValue="summary" className="gap-6">
+        <TabsList variant="line">
+          {ASSESSMENT_COPY.tabs.map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-          <TabsContent value="summary">
-            <div className="flex flex-col gap-6 pt-6">
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <DecisionBasisCard decisionBasis={assessment.decisionBasis} />
-                <RiskRecommendationCard
-                  riskOutcome={assessment.riskOutcome}
-                  recommendation={assessment.recommendation}
-                />
-              </div>
-              <KeyEvidenceGrid items={assessment.keyEvidence} />
-              <ApprovalPathStepper steps={assessment.approvalPath} />
-              <NextStepBanner nextStep={assessment.nextStep} />
-            </div>
-          </TabsContent>
-
-          <TabsContent value="approvals">
-            <div className="pt-6">
-              <RequiredApprovalsList steps={assessment.requiredApprovals} />
-            </div>
-          </TabsContent>
-
-          <TabsContent value="policies">
-            <div className="pt-6">
-              <ApplicablePoliciesList
-                policies={assessment.applicablePolicies}
-              />
-            </div>
-          </TabsContent>
-
-          <TabsContent value="evidence">
-            <div className="pt-6">
-              <EvidenceList documents={assessment.evidenceDocuments} />
-            </div>
-          </TabsContent>
-
-          <TabsContent value="history">
-            <div className="pt-6">
-              <HistoryTimeline events={assessment.history} />
-            </div>
-          </TabsContent>
-        </Tabs>
-      </div>
-    </main>
+        <TabsContent value="summary">
+          <AssessmentSummary assessment={assessment} />
+        </TabsContent>
+        <TabsContent value="approvals">
+          <RequiredApprovalsList steps={assessment.requiredApprovals} />
+        </TabsContent>
+        <TabsContent value="policies">
+          <ApplicablePoliciesList policies={assessment.applicablePolicies} />
+        </TabsContent>
+        <TabsContent value="evidence">
+          <EvidenceList documents={assessment.evidenceDocuments} />
+        </TabsContent>
+        <TabsContent value="history">
+          <HistoryTimeline events={assessment.history} />
+        </TabsContent>
+      </Tabs>
+    </Page>
   );
 }

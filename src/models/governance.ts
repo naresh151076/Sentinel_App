@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react";
 
 export type RequestStatus =
   | "draft"
@@ -18,6 +17,14 @@ export interface GovernanceStat {
   label: string;
   sublabel: string;
   emphasis?: boolean;
+  /** Where the tile leads ("View all"). */
+  href: string;
+}
+
+/** Quiet footer line: Sentinel keeps watching approved usages. */
+export interface MonitoringNote {
+  monitoredCount: number;
+  href: string;
 }
 
 export type RequestBadgeVariant = "critical" | "neutral" | "dark";
@@ -31,7 +38,6 @@ export interface RecentRequestItem {
   id: string;
   title: string;
   subtitle: string;
-  icon: LucideIcon;
   badge: RequestBadge;
   href: string;
 }

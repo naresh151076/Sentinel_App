@@ -1,117 +1,290 @@
 "use client";
 
-import { useState } from "react";
-import { EvidenceCollectedRow } from "@/components/views/ask-sentinel/evidence-collected-row";
-import { ConfirmationCard } from "@/components/views/new-request/confirmation-card";
-import { FoundItemsCard } from "@/components/views/new-request/found-items-card";
-import { IntakeConversation } from "@/components/views/new-request/intake-conversation";
-import { InterpretedRequestPanel } from "@/components/views/new-request/interpreted-request-panel";
-import { NextStepActionsBanner } from "@/components/views/new-request/next-step-actions-banner";
-import { ReadinessCard } from "@/components/views/new-request/readiness-card";
-import { RequestSummaryCard } from "@/components/views/new-request/request-summary-card";
-import { StageBreadcrumb } from "@/components/views/new-request/stage-breadcrumb";
-import {
-  getGenericAcknowledgement,
-  getScenarioMessage,
-} from "@/controllers/conversation.controller";
-import { getInterpretedRequest } from "@/controllers/interpreted-request.controller";
-import { getNewRequestDraft } from "@/controllers/new-request.controller";
-import type { ChatMessage } from "@/models/conversation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Page } from "@/components/layout/page";
+import { ChatBubble, ChatThread } from "@/components/shared/chat-bubble";
+import { Composer } from "@/components/shared/composer";
+import { StreamingText } from "@/components/shared/streaming-text";
+import { VoiceBar } from "@/components/shared/voice-bar";
+import { RequestDraftPanel } from "@/components/views/new-request/request-draft-panel";
+import { WorkTrace } from "@/components/views/new-request/work-trace";
+import { NEW_REQUEST_COPY, VOICE_COPY } from "@/constants/copy";
+import { ROUTES } from "@/constants/routes";
+import { SPEECH_WORDS_PER_SECOND } from "@/lib/speech";
+import { useVoiceConversation } from "@/lib/use-voice-conversation";
+import type { InterpretedRequest, ReplySegment } from "@/models/interpreted-request";
+import type { NewRequestScenario, QuickReply, SentinelReply } from "@/models/new-request";
 
-export function NewRequestFlow({ initialMessage }: { initialMessage?: string }) {
-  const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>(() =>
-    initialMessage
-      ? [{ id: crypto.randomUUID(), role: "user", text: getScenarioMessage() }]
-      : [],
+interface NewRequestFlowProps {
+  /** What the user typed on Home (?message=…), if anything. */
+  initialMessage?: string;
+  /** Open straight into voice mode (Home's voice button). */
+  startVoice?: boolean;
+  scenario: NewRequestScenario;
+  interpreted: InterpretedRequest;
+}
+
+/** A turn in the thread. Sentinel turns carry plain text or emphasised segments. */
+interface Turn {
+  id: string;
+  role: "user" | "sentinel";
+  content: string | ReplySegment[];
+  /** Show the one-line work trace above the reply. */
+  trace?: boolean;
+}
+
+function sentinelTurn(id: string, reply: SentinelReply): Turn {
+  return { id, role: "sentinel", content: reply.segments, trace: reply.showTrace };
+}
+
+function plainText(content: Turn["content"]): string {
+  return typeof content === "string" ? content : content.map((part) => part.text).join("");
+}
+
+/** Voice shortcuts: map a spoken answer onto the on-screen action. */
+const SAYS_YES = /(yes|yeah|yep|correct|pseudonymi[sz]ed|tokeni[sz]ed)/i;
+const SAYS_NO = /(no|nope|identifiable|not)/i;
+const SAYS_SUBMIT = /(submit|send|go ahead|confirm|do it)/i;
+
+function intake(text: string, reply: SentinelReply): Turn[] {
+  return [
+    { id: "intake", role: "user", content: text },
+    sentinelTurn(`reply-${reply.id}`, reply),
+  ];
+}
+
+/**
+ * New Request — one conversation, no workflow. The user says what they want;
+ * Sentinel checks metadata, matches a pattern and decides the branch itself
+ * (ready / clarify / expert review). The draft fills in alongside in the
+ * context panel; Submit appears where the decision is made.
+ */
+export function NewRequestFlow({
+  initialMessage,
+  startVoice,
+  scenario,
+  interpreted,
+}: NewRequestFlowProps) {
+  const replies = useMemo(
+    () => new Map(scenario.replies.map((reply) => [reply.id, reply])),
+    [scenario.replies],
   );
-  const [confirmed, setConfirmed] = useState(false);
+  const firstReply = replies.get(scenario.firstReplyId)!;
 
-  const interpreted = getInterpretedRequest();
-  const draftData = getNewRequestDraft();
-  const stageIndex = confirmed ? 2 : messages.length > 0 ? 1 : 0;
-  const stageSubtitle = confirmed
-    ? "Review and confirm the draft Sentinel prepared for you."
-    : messages.length > 0
-      ? "Sentinel matched this to a pre-approved pattern — review and confirm on the right."
-      : "Describe what you want to do with data — Sentinel will interpret it against your catalogues.";
-  const inputPlaceholder = confirmed
-    ? "Ask Sentinel to continue, add evidence, or explain a policy requirement..."
-    : "Describe the data you want to use and why...";
+  const [input, setInput] = useState("");
+  const [turns, setTurns] = useState<Turn[]>(() =>
+    initialMessage ? intake(initialMessage, firstReply) : [],
+  );
+  const [active, setActive] = useState<SentinelReply | null>(
+    initialMessage ? firstReply : null,
+  );
+  const [fills, setFills] = useState<Record<string, string>>({});
+  const [submittedId, setSubmittedId] = useState<string>();
 
-  function handleSubmit(text: string) {
-    const isFirstMessage = messages.length === 0;
-    const next: ChatMessage[] = [
-      ...messages,
-      {
-        id: crypto.randomUUID(),
-        role: "user",
-        text: isFirstMessage ? getScenarioMessage() : text,
-      },
-    ];
-    if (!isFirstMessage) {
-      next.push({
-        id: crypto.randomUUID(),
-        role: "sentinel",
-        text: getGenericAcknowledgement(),
-      });
+  const endRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [turns.length]);
+
+  const hasIntake = turns.length > 0;
+  const fields = interpreted.fields.map((field) => ({
+    ...field,
+    value: field.value ?? fills[field.id],
+  }));
+  const submitLabel =
+    active && active.outcome !== "clarify" && !submittedId
+      ? NEW_REQUEST_COPY.submitAction[active.outcome]
+      : undefined;
+
+  function handleSend(text: string) {
+    if (!hasIntake) {
+      setTurns(intake(text, firstReply));
+      setActive(firstReply);
+    } else {
+      setTurns((current) => [
+        ...current,
+        { id: crypto.randomUUID(), role: "user", content: text },
+        { id: crypto.randomUUID(), role: "sentinel", content: scenario.acknowledgement },
+      ]);
     }
-    setMessages(next);
-    setDraft("");
+    setInput("");
   }
 
+  function handleQuickReply(option: QuickReply) {
+    const next = replies.get(option.nextReplyId);
+    if (!next) return;
+    setFills((current) => ({
+      ...current,
+      ...Object.fromEntries(option.fills.map((fill) => [fill.fieldId, fill.value])),
+    }));
+    setTurns((current) => [
+      ...current,
+      { id: crypto.randomUUID(), role: "user", content: option.label },
+      sentinelTurn(`reply-${next.id}`, next),
+    ]);
+    setActive(next);
+  }
+
+  function handleSubmit() {
+    const submission = active?.submission;
+    if (!submission) return;
+    setSubmittedId(submission.requestId);
+    setTurns((current) => [
+      ...current,
+      { id: "submitted", role: "sentinel", content: submission.segments },
+    ]);
+  }
+
+  /** A spoken turn: answers the open question or submits when it can, else is a message. */
+  function handleUtterance(text: string) {
+    const options = active?.outcome === "clarify" ? (active.quickReplies ?? []) : [];
+    const yes = SAYS_YES.test(text);
+    const no = SAYS_NO.test(text) && !yes;
+    if (options.length > 1 && (yes || no)) {
+      handleQuickReply(options[yes ? 0 : 1]);
+    } else if (submitLabel && SAYS_SUBMIT.test(text)) {
+      setTurns((current) => [...current, { id: crypto.randomUUID(), role: "user", content: text }]);
+      handleSubmit();
+    } else {
+      handleSend(text);
+    }
+  }
+
+  const voice = useVoiceConversation({ onUtterance: handleUtterance });
+  const voiceOn = voice.state !== "off";
+
+  function handleVoice() {
+    if (voice.supported) voice.start();
+    else toast.error(VOICE_COPY.unsupported);
+  }
+
+  // Home's voice button lands here with ?voice=1 — open the line once.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!startVoice || autoStarted.current || !voice.supported) return;
+    autoStarted.current = true;
+    voice.start();
+  }, [startVoice, voice]);
+
+  // In voice mode Sentinel says each new reply aloud while it types.
+  const lastTurn = turns[turns.length - 1];
+  const spokenId = useRef<string>(undefined);
+  useEffect(() => {
+    if (!voiceOn || lastTurn?.role !== "sentinel" || spokenId.current === lastTurn.id) return;
+    spokenId.current = lastTurn.id;
+    void voice.speak(plainText(lastTurn.content));
+  }, [lastTurn, voiceOn, voice]);
+
   return (
-    <div className="flex flex-1 gap-6 overflow-hidden">
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-surface-panel px-8 py-8">
-        <div className="flex h-full flex-col gap-6 p-12">
-          <div className="shrink-0">
-            <h1 className="mb-2 text-4xl font-bold tracking-tight text-gray-900">
-              New request
-            </h1>
-            <p className="mb-4 text-base text-gray-500">{stageSubtitle}</p>
-            <StageBreadcrumb activeIndex={stageIndex} />
-          </div>
-
-          <IntakeConversation
-            messages={messages}
-            reply={messages.length > 0 ? interpreted.sentinelReply : null}
-            draft={draft}
-            onDraftChange={setDraft}
-            onSubmit={handleSubmit}
-            placeholder={inputPlaceholder}
-          >
-            {confirmed && (
-              <div className="flex flex-col gap-6 pt-2">
-                <div className="grid grid-cols-3 gap-6">
-                  <div className="col-span-2">
-                    <RequestSummaryCard draft={draftData} />
-                  </div>
-                  <ReadinessCard draft={draftData} />
-                </div>
-
-                <div className="grid grid-cols-3 gap-6">
-                  <div className="col-span-2">
-                    <FoundItemsCard draft={draftData} />
-                  </div>
-                  <ConfirmationCard draft={draftData} />
-                </div>
-
-                <EvidenceCollectedRow items={draftData.evidenceItems} />
-
-                <NextStepActionsBanner text={draftData.nextStepText} />
-              </div>
-            )}
-          </IntakeConversation>
-        </div>
-      </main>
-
-      <div className="bg-surface-panel px-6 py-8">
-        <InterpretedRequestPanel
-          interpreted={messages.length > 0 ? interpreted : null}
-          confirmed={confirmed}
-          onConfirm={() => setConfirmed(true)}
+    <Page fill>
+      {hasIntake ? (
+        <RequestDraftPanel
+          fields={fields}
+          interpreted={interpreted}
+          submitLabel={submitLabel}
+          submittedId={submittedId}
+          onSubmit={handleSubmit}
         />
+      ) : null}
+
+      {/* One centred reading column: comfortable line length on any width. */}
+      <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col gap-4">
+        <div className="scrollbar-hide flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pt-4">
+          {hasIntake ? (
+            <ChatThread>
+              {turns.map((turn, index) => (
+                <ChatBubble key={turn.id} role={turn.role}>
+                  {turn.role === "user" ? (
+                    plainText(turn.content)
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      {turn.trace ? <WorkTrace interpreted={interpreted} /> : null}
+                      <p>
+                        {/* Only the newest reply animates; in voice it keeps pace with speech. */}
+                        <StreamingText
+                          content={turn.content}
+                          stream={index === turns.length - 1}
+                          wordsPerSecond={voiceOn ? SPEECH_WORDS_PER_SECOND : undefined}
+                        />
+                      </p>
+                    </div>
+                  )}
+                </ChatBubble>
+              ))}
+            </ChatThread>
+          ) : (
+            <div className="flex flex-1 items-center justify-center">
+              <h1 className="type-title text-center">{NEW_REQUEST_COPY.emptyTitle}</h1>
+            </div>
+          )}
+
+          {/* Actions belong to Sentinel's latest turn. */}
+          {active?.outcome === "clarify" ? (
+            <div className="flex flex-wrap gap-2">
+              {active.quickReplies?.map((option) => (
+                <Button
+                  key={option.label}
+                  variant="secondary"
+                  onClick={() => handleQuickReply(option)}
+                >
+                  {option.label}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+          {submitLabel ? (
+            <Button className="self-start" onClick={handleSubmit}>
+              {submitLabel}
+            </Button>
+          ) : null}
+          {submittedId ? (
+            <Button variant="secondary" className="self-start" asChild>
+              <Link href={ROUTES.assessments}>{NEW_REQUEST_COPY.viewAssessment}</Link>
+            </Button>
+          ) : null}
+          <div ref={endRef} />
+        </div>
+
+        {!hasIntake ? (
+          <div className="flex flex-wrap justify-center gap-2">
+            {scenario.suggestions.map((suggestion) => (
+              <Button
+                key={suggestion}
+                variant="secondary"
+                size="sm"
+                onClick={() => setInput(suggestion)}
+              >
+                {suggestion}
+              </Button>
+            ))}
+          </div>
+        ) : null}
+
+        {voiceOn ? (
+          <VoiceBar
+            state={voice.state}
+            interim={voice.interim}
+            muted={voice.muted}
+            onToggleMute={voice.toggleMute}
+            onEnd={voice.stop}
+          />
+        ) : (
+          <Composer
+            value={input}
+            onValueChange={setInput}
+            onSubmit={handleSend}
+            onVoice={handleVoice}
+            placeholder={
+              hasIntake
+                ? NEW_REQUEST_COPY.placeholders.followUp
+                : NEW_REQUEST_COPY.placeholders.intake
+            }
+          />
+        )}
       </div>
-    </div>
+    </Page>
   );
 }

@@ -1,27 +1,45 @@
 import Link from "next/link";
-import { RecentRequestListItem } from "@/components/views/ask-sentinel/recent-request-item";
+import { Button } from "@/components/ui/button";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
+import { StatusDot } from "@/components/ui/status-dot";
+import { REQUEST_DOT } from "@/constants/status";
+import { HOME_COPY } from "@/constants/copy";
 import { ROUTES } from "@/constants/routes";
-import { getRecentRequests } from "@/controllers/governance.controller";
+import type { RecentRequestItem } from "@/models/governance";
 
-export function RecentRequests() {
-  const requests = getRecentRequests();
-
+/**
+ * Recent requests as plain text rows: a status dot (red = waiting on you),
+ * the request name, and its current state. No per-request icons — a
+ * request isn't a category.
+ */
+export function RecentRequests({ requests }: { requests: RecentRequestItem[] }) {
   return (
-    <div className="mb-8">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-gray-900">Recent requests</h2>
-        <Link
-          href={ROUTES.myRequests}
-          className="text-sm font-bold text-brand-red hover:underline"
-        >
-          View all
-        </Link>
-      </div>
-      <div className="flex flex-col gap-1 rounded-xl border border-gray-200 bg-white">
+    <div className="flex flex-col gap-1">
+      <ItemGroup className="gap-0">
         {requests.map((item) => (
-          <RecentRequestListItem key={item.id} item={item} />
+          <Item key={item.id} size="sm" align="start" interactive asChild>
+            <Link href={item.href}>
+              <ItemMedia className="pt-1.5">
+                <StatusDot tone={REQUEST_DOT[item.badge.variant]} />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle className="truncate text-sm">{item.title}</ItemTitle>
+                <ItemDescription className="truncate">{item.subtitle}</ItemDescription>
+              </ItemContent>
+            </Link>
+          </Item>
         ))}
-      </div>
+      </ItemGroup>
+      <Button variant="link" size="sm" className="self-start px-3" asChild>
+        <Link href={ROUTES.myRequests}>{HOME_COPY.viewAll}</Link>
+      </Button>
     </div>
   );
 }

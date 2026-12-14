@@ -1,60 +1,149 @@
 import Link from "next/link";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { getMonitoringAlerts } from "@/controllers/monitoring.controller";
-import type { AlertSeverity } from "@/models/monitoring";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { RiskIndicator } from "@/components/shared/status-badges";
+import { MONITORING_COPY } from "@/constants/copy";
+import { ALERT_STATUS } from "@/constants/status";
+import type { AlertStatus, MonitoringAlert } from "@/models/monitoring";
 
-const SEVERITY_CLASSES: Record<AlertSeverity, string> = {
-  critical: "border-red-100 bg-red-50 text-brand-red",
-  warning: "border-amber-100 bg-amber-50 text-amber-600",
-  info: "border-gray-100 bg-gray-50 text-gray-400",
-};
+const COPY = MONITORING_COPY.alerts;
 
-export function AlertsPanel() {
-  const alerts = getMonitoringAlerts();
+function StatusBadge({ status }: { status: AlertStatus }) {
+  return <Badge variant={ALERT_STATUS[status]}>{COPY.status[status]}</Badge>;
+}
+
+function affectedLabel(count: number) {
+  return `${count} ${count === 1 ? COPY.approval : COPY.approvals}`;
+}
+
+/**
+ * Alerts requiring attention. Sized by its own container, not the viewport:
+ * stacked rows when narrow, a table from 36rem; Detected and Source columns
+ * appear as the panel widens (desktop / big-screen grids).
+ */
+export function AlertsPanel({
+  alerts,
+  className,
+}: {
+  alerts: MonitoringAlert[];
+  className?: string;
+}) {
+  const newCount = alerts.filter((alert) => alert.status === "new").length;
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-gray-900">
-          Alerts requiring attention
-        </h2>
-        <Badge
-          variant="outline"
-          className="border-red-200 text-brand-red uppercase"
-        >
-          {alerts.length} new
-        </Badge>
-      </div>
-      <div className="flex flex-col gap-1">
-        {alerts.map((alert) => {
-          const Icon = alert.icon;
-          return (
-            <div key={alert.id} className="flex items-center gap-4 rounded-lg bg-gray-50 px-3 py-4">
-              <div
-                className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border",
-                  SEVERITY_CLASSES[alert.severity],
-                )}
-              >
-                <Icon className="h-4 w-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-bold text-gray-900">
-                  {alert.title}
+    <Card className={className}>
+      <CardHeader>
+        <CardTitle>{COPY.title}</CardTitle>
+        {newCount > 0 ? (
+          <CardAction>
+            <Badge variant="attention" size="lg">
+              {newCount} {COPY.newSuffix}
+            </Badge>
+          </CardAction>
+        ) : null}
+      </CardHeader>
+
+      <div className="@container">
+        {/* Narrow: one white row per alert, action under the text. */}
+        <ItemGroup className="@xl:hidden">
+          {alerts.map((alert) => (
+            <Item key={alert.id} variant="surface" align="start" className="flex-col">
+              <ItemContent className="w-full gap-1">
+                <div className="flex items-start justify-between gap-3">
+                  <ItemTitle>{alert.title}</ItemTitle>
+                  <StatusBadge status={alert.status} />
                 </div>
-                <div className="truncate text-xs text-gray-500">
-                  {alert.description}
+                <ItemDescription>{alert.detail}</ItemDescription>
+              </ItemContent>
+              <div className="flex w-full items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <RiskIndicator riskLevel={alert.impact} />
+                  <span className="type-caption text-muted-foreground">
+                    {affectedLabel(alert.affected)} · {alert.detected}
+                  </span>
                 </div>
+                <ItemActions>
+                  <Button variant="secondary" size="sm" asChild>
+                    <Link href={alert.href}>{COPY.review}</Link>
+                  </Button>
+                </ItemActions>
               </div>
-              <Button variant="outline" size="sm" asChild>
-                <Link href={alert.href}>{alert.actionLabel}</Link>
-              </Button>
-            </div>
-          );
-        })}
+            </Item>
+          ))}
+        </ItemGroup>
+
+        {/* Wide: scannable table. */}
+        <div className="-mx-3 hidden @xl:block">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{COPY.columns.change}</TableHead>
+                <TableHead className="hidden @5xl:table-cell">
+                  {COPY.columns.source}
+                </TableHead>
+                <TableHead className="text-right">{COPY.columns.affected}</TableHead>
+                <TableHead>{COPY.columns.impact}</TableHead>
+                <TableHead>{COPY.columns.status}</TableHead>
+                <TableHead className="hidden @3xl:table-cell">
+                  {COPY.columns.detected}
+                </TableHead>
+                <TableHead>
+                  <span className="sr-only">{COPY.columns.action}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {alerts.map((alert) => (
+                <TableRow key={alert.id}>
+                  <TableCell className="w-full whitespace-normal">
+                    <div className="type-label text-ink">{alert.title}</div>
+                    <div className="type-caption text-muted-foreground">
+                      {alert.detail}
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground @5xl:table-cell">
+                    {alert.source}
+                  </TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums text-ink">
+                    {alert.affected}
+                  </TableCell>
+                  <TableCell>
+                    <RiskIndicator riskLevel={alert.impact} />
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={alert.status} />
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground @3xl:table-cell">
+                    {alert.detected}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={alert.href}>{COPY.review}</Link>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </div>
-    </div>
+    </Card>
   );
 }

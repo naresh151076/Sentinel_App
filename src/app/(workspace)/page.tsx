@@ -1,19 +1,60 @@
-import { Topbar } from "@/components/layout/topbar";
-import { AskSentinelRightPanel } from "@/components/views/ask-sentinel/ask-sentinel-right-panel";
+import { Page } from "@/components/layout/page";
+import { SidePanel } from "@/components/shared/side-panel";
 import { AskSentinelWorkspace } from "@/components/views/ask-sentinel/ask-sentinel-workspace";
+import { AttentionRequired } from "@/components/views/ask-sentinel/attention-required";
+import { GovernanceGlance } from "@/components/views/ask-sentinel/governance-glance";
+import { MonitoringNote } from "@/components/views/ask-sentinel/monitoring-note";
+import { RecentRequests } from "@/components/views/ask-sentinel/recent-requests";
+import { HOME_COPY } from "@/constants/copy";
+import {
+  getAttentionItems,
+  getCommonPatterns,
+  getGovernanceStats,
+  getMonitoringNote,
+  getRecentRequests,
+} from "@/controllers";
 
-export default function AskSentinelPage() {
+export default async function AskSentinelPage() {
+  const [
+    patterns,
+    stats,
+    recentRequests,
+    attentionItems,
+    monitoringNote,
+  ] = await Promise.all([
+    getCommonPatterns(),
+    getGovernanceStats(),
+    getRecentRequests(),
+    getAttentionItems(),
+    getMonitoringNote(),
+  ]);
+
   return (
-    <div className="flex flex-1 overflow-hidden">
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <Topbar />
-        <div className="flex flex-1 flex-col overflow-hidden bg-surface-panel px-8 py-8">
-          <AskSentinelWorkspace />
-        </div>
-      </div>
-      <div className="h-full w-[392px] shrink-0 overflow-hidden bg-surface-panel px-6 py-8">
-        <AskSentinelRightPanel />
-      </div>
-    </div>
+    <Page fill>
+      <AskSentinelWorkspace patterns={patterns} />
+      <SidePanel
+        title={HOME_COPY.panelTitle}
+        sections={[
+          {
+            id: "attention",
+            title: HOME_COPY.panelAttention,
+            count: attentionItems.length,
+            tone: "attention",
+            content: <AttentionRequired items={attentionItems} />,
+          },
+          {
+            id: "glance",
+            title: HOME_COPY.panelGlance,
+            content: <GovernanceGlance stats={stats} />,
+          },
+          {
+            id: "recent",
+            title: HOME_COPY.panelRecent,
+            content: <RecentRequests requests={recentRequests} />,
+          },
+        ]}
+        footer={<MonitoringNote note={monitoringNote} />}
+      />
+    </Page>
   );
 }

@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { IconName } from "@/models/icon";
 import type { RequestStatus, RiskLevel } from "@/models/governance";
 
 export interface AssessmentHeader {
@@ -17,9 +17,15 @@ export interface SimilarApproval {
   href: string;
 }
 
+export interface ApplicableRule {
+  id: string;
+  name: string;
+  detail: string;
+}
+
 export interface DecisionBasis {
   matchedPattern: string;
-  applicableRules: string[];
+  applicableRules: ApplicableRule[];
   policyAlignmentSummary: string;
   similarApprovals: SimilarApproval[];
 }
@@ -27,7 +33,6 @@ export interface DecisionBasis {
 export interface RiskOutcome {
   riskLevel: RiskLevel;
   confidencePercent: number;
-  summary: string;
 }
 
 export interface Recommendation {
@@ -38,7 +43,6 @@ export interface Recommendation {
 
 export interface KeyEvidenceItem {
   id: string;
-  icon: LucideIcon;
   label: string;
   sublabel: string;
 }
@@ -47,14 +51,15 @@ export type ApprovalStepStatus = "completed" | "current" | "upcoming";
 
 export interface ApprovalStep {
   id: string;
-  icon: LucideIcon;
+  icon: IconName;
   title: string;
+  /** Who signs this step off. */
+  owner: string;
   description: string;
   status: ApprovalStepStatus;
 }
 
 export interface NextStep {
-  text: string;
   primaryActionLabel: string;
   secondaryActionLabel?: string;
 }
@@ -67,7 +72,7 @@ export interface PolicyAlignment {
 
 export interface EvidenceDocument {
   id: string;
-  icon: LucideIcon;
+  icon: IconName;
   label: string;
   source: string;
   retrievedDate: string;

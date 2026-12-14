@@ -1,54 +1,41 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { AskSentinelHero } from "@/components/views/ask-sentinel/ask-sentinel-hero";
-import { ConversationView } from "@/components/views/ask-sentinel/conversation-view";
-import {
-  getGenericAcknowledgement,
-  getScenarioMessage,
-} from "@/controllers/conversation.controller";
-import type { ChatMessage } from "@/models/conversation";
+import { VOICE_COPY } from "@/constants/copy";
+import { ROUTES } from "@/constants/routes";
+import { isVoiceSupported } from "@/lib/speech";
+import type { UsagePattern } from "@/models/pattern";
 
-export function AskSentinelWorkspace() {
+/**
+ * Home main column: the intake entry point only. Submitting hands the text
+ * to New Request, which owns the one and only conversation.
+ */
+export function AskSentinelWorkspace({ patterns }: { patterns: UsagePattern[] }) {
+  const router = useRouter();
   const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   function handleSubmit(text: string) {
-    const isFirstMessage = messages.length === 0;
-    const displayedText = isFirstMessage ? getScenarioMessage() : text;
-    const next: ChatMessage[] = [
-      ...messages,
-      { id: crypto.randomUUID(), role: "user", text: displayedText },
-    ];
-    if (!isFirstMessage) {
-      next.push({
-        id: crypto.randomUUID(),
-        role: "sentinel",
-        text: getGenericAcknowledgement(),
-      });
-    }
-    setMessages(next);
-    setDraft("");
+    router.push(`${ROUTES.newRequest}?message=${encodeURIComponent(text)}`);
+  }
+
+  // Voice opens the conversation screen straight into voice mode.
+  function handleVoice() {
+    if (isVoiceSupported()) router.push(`${ROUTES.newRequest}?voice=1`);
+    else toast.error(VOICE_COPY.unsupported);
   }
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-      <div className="flex h-full flex-col rounded-3xl border border-gray-200 bg-surface-main p-12">
-        {messages.length === 0 ? (
-          <AskSentinelHero
-            draft={draft}
-            onDraftChange={setDraft}
-            onSubmit={handleSubmit}
-          />
-        ) : (
-          <ConversationView
-            messages={messages}
-            draft={draft}
-            onDraftChange={setDraft}
-            onSubmit={handleSubmit}
-          />
-        )}
-      </div>
-    </main>
+    <div className="flex h-full min-h-0 flex-col">
+      <AskSentinelHero
+        patterns={patterns}
+        draft={draft}
+        onDraftChange={setDraft}
+        onSubmit={handleSubmit}
+        onVoice={handleVoice}
+      />
+    </div>
   );
 }

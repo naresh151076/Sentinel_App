@@ -1,31 +1,49 @@
-"use client"
-
 import * as React from "react"
-import { Progress as ProgressPrimitive } from "radix-ui"
+import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Progress — native <progress> styled via pseudo-elements, so a dynamic value
+ * needs no inline style. Accessible by default (implicit progressbar role).
+ */
+const progressVariants = cva(
+  "block w-full appearance-none overflow-hidden rounded-full border-0 bg-track [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-track [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:transition-all [&::-moz-progress-bar]:rounded-full",
+  {
+    variants: {
+      tone: {
+        primary:
+          "[&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary",
+        ink: "[&::-webkit-progress-value]:bg-ink [&::-moz-progress-bar]:bg-ink",
+      },
+      size: {
+        sm: "h-1",
+        default: "h-1.5",
+        lg: "h-2",
+      },
+    },
+    defaultVariants: { tone: "primary", size: "default" },
+  }
+)
+
 function Progress({
   className,
-  value,
+  value = 0,
+  max = 100,
+  tone,
+  size,
   ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root>) {
+}: Omit<React.ComponentProps<"progress">, "value" | "max"> &
+  VariantProps<typeof progressVariants> & { value?: number; max?: number }) {
   return (
-    <ProgressPrimitive.Root
+    <progress
       data-slot="progress"
-      className={cn(
-        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted",
-        className
-      )}
+      value={value}
+      max={max}
+      className={cn(progressVariants({ tone, size }), className)}
       {...props}
-    >
-      <ProgressPrimitive.Indicator
-        data-slot="progress-indicator"
-        className="size-full flex-1 bg-primary transition-all"
-        style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
-      />
-    </ProgressPrimitive.Root>
+    />
   )
 }
 
-export { Progress }
+export { Progress, progressVariants }

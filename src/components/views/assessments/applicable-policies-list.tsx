@@ -1,4 +1,9 @@
-import { ScrollText } from "lucide-react";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@/components/ui/item";
 import type { PolicyAlignment } from "@/models/assessment";
 
 export function ApplicablePoliciesList({
@@ -7,23 +12,17 @@ export function ApplicablePoliciesList({
   policies: PolicyAlignment[];
 }) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6">
-      <h2 className="mb-4 text-lg font-bold text-gray-900">
-        Applicable policies
-      </h2>
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {policies.map((policy) => (
-          <div key={policy.id} className="rounded-xl bg-gray-50 p-4">
-            <div className="mb-2 flex items-start gap-3">
-              <ScrollText className="mt-0.5 h-5 w-5 shrink-0 text-gray-500" />
-              <div className="text-sm font-bold text-gray-900">
-                {policy.policyName}
-              </div>
-            </div>
-            <p className="text-sm text-gray-500">{policy.rationale}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 3xl:grid-cols-4">
+      {policies.map((policy) => (
+        <Item key={policy.id} variant="muted" align="start" asChild>
+          <li>
+            <ItemContent className="gap-1">
+              <ItemTitle>{policy.policyName}</ItemTitle>
+              <ItemDescription>{policy.rationale}</ItemDescription>
+            </ItemContent>
+          </li>
+        </Item>
+      ))}
+    </ul>
   );
 }

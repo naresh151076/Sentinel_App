@@ -1,36 +1,32 @@
 import Link from "next/link";
-import { AlertTriangle, ChevronRight } from "lucide-react";
-import { getAttentionItems } from "@/controllers/governance.controller";
+import { ChevronRight } from "lucide-react";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
+import type { AttentionItem } from "@/models/governance";
 
-export function AttentionRequired() {
-  const items = getAttentionItems();
-
-  if (items.length === 0) {
-    return null;
-  }
-
+/** "Needs attention": white rows — what changed, and its impact in a few words. */
+export function AttentionRequired({ items }: { items: AttentionItem[] }) {
   return (
-    <div className="mb-8 flex flex-col gap-3">
+    <ItemGroup className="gap-2">
       {items.map((item) => (
-        <Link
-          key={item.id}
-          href={item.href}
-          className="flex items-start gap-4 rounded-xl border-2 border-red-300 bg-white p-4 transition-colors hover:bg-red-50"
-        >
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50">
-            <AlertTriangle className="h-4 w-4 text-brand-red" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="mb-1 text-base font-bold leading-tight text-gray-900">
-              {item.title}
-            </div>
-            <div className="text-sm leading-snug text-gray-600">
-              {item.description}
-            </div>
-          </div>
-          <ChevronRight className="mt-1.5 h-4 w-4 shrink-0 text-brand-red" />
-        </Link>
+        <Item key={item.id} variant="surface" size="sm" interactive asChild>
+          <Link href={item.href}>
+            <ItemContent className="min-w-0">
+              <ItemTitle className="text-sm">{item.title}</ItemTitle>
+              <ItemDescription className="truncate">{item.description}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+            </ItemActions>
+          </Link>
+        </Item>
       ))}
-    </div>
+    </ItemGroup>
   );
 }

@@ -1,22 +1,30 @@
-import type { LucideIcon } from "lucide-react";
 import type { RequestStatus, RiskLevel } from "@/models/governance";
 
 export interface MyRequestItem {
   id: string;
   title: string;
   patternLabel: string;
-  patternIcon: LucideIcon;
   status: RequestStatus;
   riskLevel: RiskLevel;
+  /** The concrete next step on the request (an action or who holds it). */
+  nextStep: string;
+  /** True when the next step is the current user's to take. */
+  awaitingYou: boolean;
   submittedBy: string;
   lastUpdated: string;
   href: string;
 }
 
-export interface MyRequestsSummaryStat {
-  id: string;
-  value: number;
+export type MyRequestsFilterId = "all" | "action" | "active" | "closed";
+
+/** A list view of the requests; `requestIds` keeps the list order. */
+export interface MyRequestsFilter {
+  id: MyRequestsFilterId;
   label: string;
-  sublabel: string;
-  emphasis?: boolean;
+  requestIds: string[];
+}
+
+export interface MyRequestsData {
+  requests: MyRequestItem[];
+  filters: MyRequestsFilter[];
 }

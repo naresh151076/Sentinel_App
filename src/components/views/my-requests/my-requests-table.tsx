@@ -1,5 +1,13 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Item,
+  ItemContent,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
 import {
   Table,
   TableBody,
@@ -8,74 +16,112 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { RequestStatusBadge } from "@/components/views/my-requests/request-status-badge";
-import { RequestRiskIndicator } from "@/components/views/my-requests/request-risk-indicator";
-import { getMyRequests } from "@/controllers/my-requests.controller";
+import {
+  RequestStatusBadge,
+  RiskIndicator,
+} from "@/components/shared/status-badges";
+import { MY_REQUESTS_COPY } from "@/constants/copy";
+import type { MyRequestItem } from "@/models/my-requests";
+import { NextStep } from "./next-step";
+import { RequestMeta } from "./request-meta";
 
-export function MyRequestsTable() {
-  const requests = getMyRequests();
+const COPY = MY_REQUESTS_COPY.columns;
 
+/**
+ * Requests list. Phones = stacked rows; md+ = table whose columns grow with
+ * the width (requester + updated at 2xl, pattern at 3xl). Hidden facts stay
+ * in the meta line under the title, so nothing is lost on smaller screens.
+ */
+export function MyRequestsTable({ requests }: { requests: MyRequestItem[] }) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-4">
-      <Table>
-        <TableHeader>
-          <TableRow className="border-gray-100 hover:bg-transparent">
-            <TableHead className="text-gray-500">Request</TableHead>
-            <TableHead className="text-gray-500">Status</TableHead>
-            <TableHead className="text-gray-500">Risk</TableHead>
-            <TableHead className="text-gray-500">Submitted by</TableHead>
-            <TableHead className="text-gray-500">Last updated</TableHead>
-            <TableHead className="w-8" />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {requests.map((item) => {
-            const Icon = item.patternIcon;
-            return (
-              <TableRow
-                key={item.id}
-                className="cursor-pointer border-gray-100"
-              >
-                <TableCell className="whitespace-normal">
-                  <Link
-                    href={item.href}
-                    className="flex items-start gap-3"
-                  >
-                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
-                      <Icon className="h-4 w-4 text-gray-600" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-gray-900">
-                        {item.title}
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        {item.patternLabel}
-                      </div>
-                    </div>
+    <>
+      <Card size="sm" className="md:hidden">
+        <ItemGroup>
+          {requests.map((item) => (
+            <Item
+              key={item.id}
+              variant="surface"
+              size="sm"
+              align="start"
+              interactive
+              asChild
+            >
+              <Link href={item.href}>
+                <ItemContent className="gap-2">
+                  <div className="flex flex-col gap-0.5">
+                    <ItemTitle>{item.title}</ItemTitle>
+                    <RequestMeta item={item} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <RequestStatusBadge status={item.status} />
+                    <RiskIndicator riskLevel={item.riskLevel} />
+                  </div>
+                  {item.awaitingYou ? <NextStep item={item} /> : null}
+                </ItemContent>
+                <ChevronRight
+                  className="size-4 shrink-0 self-center text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </Link>
+            </Item>
+          ))}
+        </ItemGroup>
+      </Card>
+      <Card size="sm" className="hidden md:flex">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-full">{COPY.request}</TableHead>
+              <TableHead className="hidden 3xl:table-cell">{COPY.pattern}</TableHead>
+              <TableHead>{COPY.status}</TableHead>
+              <TableHead>{COPY.risk}</TableHead>
+              <TableHead>{COPY.nextStep}</TableHead>
+              <TableHead className="hidden 2xl:table-cell">{COPY.requester}</TableHead>
+              <TableHead className="hidden 2xl:table-cell">{COPY.updated}</TableHead>
+              <TableHead>
+                <span className="sr-only">{MY_REQUESTS_COPY.open}</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {requests.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell className="min-w-56 whitespace-normal">
+                  <Link href={item.href} className="flex flex-col gap-0.5">
+                    <span className="type-label text-ink">{item.title}</span>
+                    <RequestMeta item={item} columns />
                   </Link>
+                </TableCell>
+                <TableCell className="hidden text-muted-foreground 3xl:table-cell">
+                  {item.patternLabel}
                 </TableCell>
                 <TableCell>
                   <RequestStatusBadge status={item.status} />
                 </TableCell>
                 <TableCell>
-                  <RequestRiskIndicator riskLevel={item.riskLevel} />
-                </TableCell>
-                <TableCell className="text-sm text-gray-500">
-                  {item.submittedBy}
-                </TableCell>
-                <TableCell className="text-sm text-gray-400">
-                  {item.lastUpdated}
+                  <RiskIndicator riskLevel={item.riskLevel} />
                 </TableCell>
                 <TableCell>
-                  <Link href={item.href} aria-label={`Open ${item.title}`}>
-                    <ChevronRight className="h-4 w-4 text-gray-400" />
-                  </Link>
+                  <NextStep item={item} />
+                </TableCell>
+                <TableCell className="hidden text-muted-foreground 2xl:table-cell">
+                  {item.submittedBy}
+                </TableCell>
+                <TableCell className="hidden text-muted-foreground 2xl:table-cell">
+                  {item.lastUpdated}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button variant="ghost" size="icon-sm" asChild>
+                    <Link href={item.href} aria-label={`${MY_REQUESTS_COPY.open} ${item.title}`}>
+                      <ChevronRight />
+                    </Link>
+                  </Button>
                 </TableCell>
               </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </div>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+    </>
   );
 }

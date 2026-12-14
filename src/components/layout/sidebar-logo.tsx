@@ -1,20 +1,28 @@
 import Link from "next/link";
+import { BrandLockup } from "@/components/layout/brand-lockup";
+import { BrandMark } from "@/components/ui/brand-mark";
+import { BRAND_COPY } from "@/constants/copy";
 import { ROUTES } from "@/constants/routes";
 
-export function SidebarLogo() {
+/**
+ * Expanded: full SG logo + Sentinel. Collapsed rail: the SG emblem alone,
+ * sized and placed exactly where the logo's own square sits, so expanding
+ * reads as the wordmark revealing itself rather than a swap.
+ */
+export function SidebarLogo({ collapsed = false }: { collapsed?: boolean }) {
   return (
-    <div className="flex h-16 shrink-0 items-center px-6">
-      <Link href={ROUTES.home} className="flex items-center gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset, no next/image optimization needed */}
-        <img
-          src="/logo_dark.svg"
-          alt="Société Générale"
-          className="h-6 w-auto shrink-0"
-        />
-        <span className="text-base font-semibold text-gray-700">
-          Sentinel
-        </span>
-      </Link>
+    <div className="flex min-w-0 items-center pl-5">
+      {collapsed ? (
+        <Link
+          href={ROUTES.home}
+          aria-label={`${BRAND_COPY.owner} ${BRAND_COPY.product}`}
+          className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <BrandMark kind="emblem" size="sm" />
+        </Link>
+      ) : (
+        <BrandLockup />
+      )}
     </div>
   );
 }

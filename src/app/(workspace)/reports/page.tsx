@@ -1,4 +1,4 @@
-import { PlaceholderScreen } from "@/components/views/placeholder-screen";
+import { PlaceholderScreen } from "@/components/shared/placeholder-screen";
 
 export default function ReportsPage() {
   return (

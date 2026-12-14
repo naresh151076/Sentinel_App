@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sentinel — SG Governance Intelligence Layer (prototype)
 
-## Getting Started
+Conversational, AI-assisted governance front end that sits **on top of**
+SGI, DataGO and the Data / Application Catalogs. Today every backend is
+mocked; the controller layer is the seam where real connectors plug in.
 
-First, run the development server:
+Next.js 16 (App Router) · React 19 · Tailwind CSS v4 · shadcn/radix
+primitives · lucide icons.
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run lint       # design-system + MVC guardrails (must pass)
+npx tsc --noEmit   # type-check
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Read first
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Doc | What it covers |
+|---|---|
+| [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md) | **Start here** — overview, folder map, where things live, step-by-step recipes |
+| [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) | Design-first workflow, tokens, type scale, surface rules, full component inventory |
+| [`PRODUCT_CONTEXT.md`](PRODUCT_CONTEXT.md) | What each page is for, pilot scenario, MVC architecture (§5) |
+| [`AGENTS.md`](AGENTS.md) | Next.js 16 caveats — check `node_modules/next/dist/docs/` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Architecture at a glance
 
-## Learn More
+```
+page.tsx ──await──▶ controllers/*.ts ──▶ mocks/*.mock.ts  (→ real API later)
+   │                       │
+   │                 models/*.ts (serializable types)
+   ▼
+components/views/<feature>/*  ◀── composed from ── components/shared/* ◀── components/ui/*
+```
 
-To learn more about Next.js, take a look at the following resources:
+- **Models** — plain types; icons are `IconName` strings.
+- **Controllers** — `async` functions; replace the mock import with a
+  connector call and nothing else changes.
+- **Views** — presentational only; ESLint blocks them from importing
+  controllers or mocks.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Guardrails (`eslint.config.mjs`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm run lint` fails on: inline `style`, raw Tailwind palette colours,
+hex/arbitrary colours, arbitrary fonts, borders/shadows in feature code,
+raw `<button>/<input>` outside primitives, views importing controllers or
+mocks, and models importing React/lucide.

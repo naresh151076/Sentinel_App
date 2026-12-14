@@ -1,31 +1,53 @@
-import type { LucideIcon } from "lucide-react";
-import type { EvidenceItem } from "@/models/conversation";
+import type { ReplySegment } from "@/models/interpreted-request";
 
-export interface RequestTag {
-  icon: LucideIcon;
-  label: string;
-}
+/**
+ * Sentinel's branch for a request — decided by the AI from metadata and the
+ * matched pattern, not by a fixed workflow:
+ *   ready          clean pre-approved match, complete draft → one Submit
+ *   clarify        a gap or ambiguity → ask only that, then proceed
+ *   expert-review  high-risk / novel → explain why it routes to experts
+ */
+export type SentinelOutcome = "ready" | "clarify" | "expert-review";
 
-export interface FoundItem {
-  icon: LucideIcon;
-  label: string;
+export interface FieldFill {
+  fieldId: string;
   value: string;
 }
 
-export interface ConfirmationOption {
-  icon: LucideIcon;
+/** A one-tap answer to a clarifying question. */
+export interface QuickReply {
   label: string;
+  /** Draft fields this answer resolves. */
+  fills: FieldFill[];
+  /** The Sentinel reply this answer leads to. */
+  nextReplyId: string;
 }
 
-export interface NewRequestDraft {
-  summaryText: string;
-  tags: RequestTag[];
-  confidencePercent: number;
-  confirmationCount: number;
-  readinessHelperText: string;
-  foundItems: FoundItem[];
-  confirmationQuestion: string;
-  confirmationOptions: ConfirmationOption[];
-  evidenceItems: EvidenceItem[];
-  nextStepText: string;
+/** What Sentinel says once the request is submitted. */
+export interface SubmissionResult {
+  requestId: string;
+  segments: ReplySegment[];
+}
+
+export interface SentinelReply {
+  id: string;
+  outcome: SentinelOutcome;
+  segments: ReplySegment[];
+  /** Show the one-line work trace (sources checked → pattern matched). */
+  showTrace?: boolean;
+  /** `clarify` only. */
+  quickReplies?: QuickReply[];
+  /** `ready` / `expert-review` only. */
+  submission?: SubmissionResult;
+}
+
+/** The conversation script the prototype plays back. */
+export interface NewRequestScenario {
+  /** Starters offered on an empty conversation. */
+  suggestions: string[];
+  /** Sentinel's first reply to any intake message. */
+  firstReplyId: string;
+  replies: SentinelReply[];
+  /** Reply to free text typed after intake. */
+  acknowledgement: string;
 }

@@ -1,3 +1,4 @@
+export * from "@/models/icon";
 export * from "@/models/navigation";
 export * from "@/models/conversation";
 export * from "@/models/governance";
@@ -8,3 +9,4 @@ export * from "@/models/user";
 export * from "@/models/monitoring";
 export * from "@/models/my-requests";
 export * from "@/models/assessment";
+export * from "@/models/shell";
