@@ -44,6 +44,9 @@ npm run build        # production build (don't run it while `next dev` is
 ```
 
 If the dev server serves stale styles: stop it, `rm -rf .next`, start it again.
+**After adding or changing a design token** (`@theme` in `globals.css`),
+restart the dev server — a running server keeps its theme from startup,
+so new token utilities (e.g. `rounded-canvas`) silently don't appear.
 
 ## 3. Pages (current scope)
 
@@ -142,7 +145,8 @@ interface (`start stop toggleMute speak state interim`). No UI change.
 - Two fonts: Montserrat (headings), Source Sans 3 (everything else).
   Sizes only from the Minor Third scale via `type-*` roles.
 - Flat SG look: hierarchy by surface tone and space; red is sparing
-  (action, alarm); black is the second accent. Buttons are pills.
+  (action, alarm); black is the second accent. One curved shape system:
+  pill controls, surface cards, tile nested items, canvas sheets.
 - Mobile-first; verify at 390 / 820 / 1024 / 1440 / 1920 / 2560.
 - Say it once: no subtitles, helper sentences or duplicate status text.
 - SG logo and emblem appear **only** through `BrandMark`, unaltered.

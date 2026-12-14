@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
  *   </Item>
  */
 const itemVariants = cva(
-  "group/item flex w-full gap-3 rounded-lg text-left outline-none",
+  "group/item flex w-full gap-3 rounded-tile text-left outline-none",
   {
     variants: {
       variant: {

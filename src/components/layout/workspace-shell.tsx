@@ -14,6 +14,10 @@ import type { ShellData } from "@/models/shell";
  * App chrome: grey sidebar | white canvas (topbar + page) | optional grey
  * context panel. Separation comes from surface tone, not borders.
  *
+ * lg+: the white canvas is an inset sheet with rounded corners; the grey
+ * chrome flows around it (sidebar, the thin frame, docked panel) so the
+ * working area reads as one premium surface. Below lg it is full-bleed.
+ *
  *   lg+      sidebar rail — pinned open (default) or collapsed to icons,
  *            expanding over the page on hover/focus; choice persists
  *   below    sidebar lives in a left drawer, opened from the topbar; it
@@ -41,7 +45,7 @@ export function WorkspaceShell({
   return (
     <PanelProvider>
       <TrailProvider>
-        <div className="flex h-dvh overflow-hidden bg-canvas">
+        <div className="flex h-dvh overflow-hidden bg-canvas lg:bg-sidebar">
           <Sidebar navGroups={shell.navGroups} user={shell.user} />
           <SidebarDrawer
             navGroups={shell.navGroups}
@@ -49,7 +53,7 @@ export function WorkspaceShell({
             open={drawerOpen}
             onOpenChange={(open) => setDrawer({ open, path: pathname })}
           />
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col bg-canvas lg:my-3 lg:mr-3 lg:overflow-hidden lg:rounded-canvas">
             <Topbar
               navItems={navItems}
               onOpenNav={() => setDrawer({ open: true, path: pathname })}

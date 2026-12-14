@@ -11,7 +11,7 @@ const ICONS: Record<CallEventKind, typeof Phone> = {
 };
 
 const callEventVariants = cva(
-  "inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 type-caption [&_svg]:size-3.5",
+  "inline-flex items-center gap-2 rounded-pill bg-muted px-3 py-1.5 type-caption [&_svg]:size-3.5",
   {
     variants: {
       kind: {

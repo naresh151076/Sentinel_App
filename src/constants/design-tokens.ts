@@ -96,6 +96,19 @@ export const PAGE_WIDTHS = {
 } as const;
 
 /** localStorage keys for persisted UI preferences. */
+/**
+ * Shape system — the only radii in the app (`rounded-<name>`), mirrored from
+ * globals.css. pill = controls, canvas = big sheets, surface = containers,
+ * tile = nested items, tail = bubble corner / tooltip arrow.
+ */
+export const RADII = {
+  pill: "9999px",
+  canvas: "1.25rem",
+  surface: "1rem",
+  tile: "0.625rem",
+  tail: "0.25rem",
+} as const;
+
 export const STORAGE_KEYS = {
   sidebarPinned: "sentinel.sidebar.pinned",
   theme: "sentinel.theme",

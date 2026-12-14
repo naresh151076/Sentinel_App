@@ -14,7 +14,7 @@ export function BrandLockup() {
     <Link
       href={ROUTES.home}
       aria-label={`${BRAND_COPY.owner} ${BRAND_COPY.product}`}
-      className="flex flex-col gap-1.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="flex flex-col gap-1.5 rounded-tile outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <BrandMark kind="logo" />
       <span className="pl-7.5 font-heading text-base leading-none font-semibold tracking-tight text-ink">

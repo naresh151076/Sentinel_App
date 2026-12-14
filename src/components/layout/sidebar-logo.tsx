@@ -16,7 +16,7 @@ export function SidebarLogo({ collapsed = false }: { collapsed?: boolean }) {
         <Link
           href={ROUTES.home}
           aria-label={`${BRAND_COPY.owner} ${BRAND_COPY.product}`}
-          className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="rounded-tile outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <BrandMark kind="emblem" size="sm" />
         </Link>

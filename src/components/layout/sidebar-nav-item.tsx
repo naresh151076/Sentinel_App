@@ -14,7 +14,7 @@ import type { NavItem } from "@/models/navigation";
  * rail the label fades out and the icon (with its white tile) stays put.
  */
 const navItemVariants = cva(
-  "flex items-center gap-3 overflow-hidden rounded-lg px-2.5 py-2.5 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+  "flex items-center gap-3 overflow-hidden rounded-pill px-2.5 py-2.5 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
   {
     variants: {
       active: {

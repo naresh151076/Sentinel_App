@@ -34,7 +34,7 @@ function StageTrail({
             >
               <span
                 className={cn(
-                  "flex size-5 items-center justify-center rounded-full text-xs tabular-nums",
+                  "flex size-5 items-center justify-center rounded-pill text-xs tabular-nums",
                   isActive
                     ? "bg-primary text-primary-foreground"
                     : isDone

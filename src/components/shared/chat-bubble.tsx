@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 import type { ChatMessageRole } from "@/models/conversation";
 
 const bubbleVariants = cva(
-  "type-body max-w-[90%] rounded-xl px-4 py-3 break-words md:max-w-[75%] md:px-5",
+  "type-body max-w-[90%] rounded-surface px-4 py-3 break-words md:max-w-[75%] md:px-5",
   {
     variants: {
       role: {
-        user: "rounded-br-sm bg-ink text-ink-foreground",
-        sentinel: "rounded-bl-sm bg-muted text-foreground",
+        user: "rounded-br-tail bg-ink text-ink-foreground",
+        sentinel: "rounded-bl-tail bg-muted text-foreground",
       },
     },
   },

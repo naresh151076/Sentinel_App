@@ -22,7 +22,7 @@ function Timeline({
         return (
           <li key={event.id} className="flex gap-4">
             <div className="flex flex-col items-center">
-              <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-primary" />
+              <span className="mt-1.5 size-2.5 shrink-0 rounded-pill bg-primary" />
               {!isLast ? <span className="w-px flex-1 bg-track" /> : null}
             </div>
             <div className={cn("flex flex-col gap-0.5", !isLast && "pb-6")}>

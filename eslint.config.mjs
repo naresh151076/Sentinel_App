@@ -38,6 +38,10 @@ const TOKEN_RULES = [
     "Arbitrary font family. Only Montserrat (font-heading) and Source Sans 3 (font-sans) are allowed.",
   ),
   ...classStringRules(
+    "(^|[\\s:\"'`])rounded(-(t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?((-(xs|sm|md|lg|xl|2xl|3xl|4xl|full))?(?=$|[\\s\"'`\\]])|-\\[)",
+    "Off-system radius. Use the shape tokens: rounded-pill (controls), rounded-canvas (sheets), rounded-surface (cards, bubbles, menus), rounded-tile (nested items), rounded-tail — see DESIGN_SYSTEM.md §2.",
+  ),
+  ...classStringRules(
     "(^|\\s)text-\\[[0-9.]+(px|rem|em)\\]",
     "Arbitrary font size. Use a step of the type scale (type-* roles, or text-xs…text-4xl) — see DESIGN_SYSTEM.md §2.",
   ),

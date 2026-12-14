@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
  * needs no inline style. Accessible by default (implicit progressbar role).
  */
 const progressVariants = cva(
-  "block w-full appearance-none overflow-hidden rounded-full border-0 bg-track [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-track [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:transition-all [&::-moz-progress-bar]:rounded-full",
+  "block w-full appearance-none overflow-hidden rounded-pill border-0 bg-track [&::-webkit-progress-bar]:rounded-pill [&::-webkit-progress-bar]:bg-track [&::-webkit-progress-value]:rounded-pill [&::-webkit-progress-value]:transition-all [&::-moz-progress-bar]:rounded-pill",
   {
     variants: {
       tone: {

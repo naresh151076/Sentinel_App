@@ -92,7 +92,7 @@ export function Topbar({
           >
             <PanelRight />
             {registration.attention ? (
-              <span className="absolute top-2 right-2 size-2 rounded-full bg-primary" />
+              <span className="absolute top-2 right-2 size-2 rounded-pill bg-primary" />
             ) : null}
           </Button>
         ) : null}

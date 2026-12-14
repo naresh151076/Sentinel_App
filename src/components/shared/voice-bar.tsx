@@ -38,7 +38,7 @@ export function VoiceBar({
   const status = muted ? VOICE_COPY.muted : VOICE_COPY.states[state];
 
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-muted p-2 pl-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+    <div className="flex items-center gap-3 rounded-pill bg-muted p-2 pl-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
       <VoiceOrb state={orbState} />
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="flex items-baseline gap-2">

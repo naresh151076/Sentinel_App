@@ -27,8 +27,8 @@ const iconTileVariants = cva(
         lg: "size-12 [&_svg]:size-6",
       },
       shape: {
-        square: "rounded-lg",
-        circle: "rounded-full",
+        square: "rounded-tile",
+        circle: "rounded-pill",
       },
     },
     defaultVariants: { tone: "neutral", size: "sm", shape: "square" },

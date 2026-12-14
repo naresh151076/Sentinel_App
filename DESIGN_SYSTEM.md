@@ -40,7 +40,7 @@ Before writing any UI code — new screen, tweak, or bug fix:
 | ✱ Components never import `@/controllers` or `@/mocks` | Page/layout calls the controller and passes props |
 | ✱ Models never import `react` / `lucide-react` | Use `IconName` strings, resolved by `<Icon name=… />` |
 | Two font families only | Montserrat (headings) + Source Sans 3 (everything else) |
-| Buttons are pills; containers are not | `rounded-full` buttons/badges; cards/inputs use the radius scale |
+| ✱ One curved shape system | `rounded-pill` controls · `rounded-surface` cards · `rounded-tile` nested · `rounded-canvas` sheets (§2 Shape) |
 | Mobile-first, every device | Base classes = phone; add behaviour with `sm: md: lg: xl:` (§4a). Never ship a layout that only works at desktop width |
 | Copy lives in constants | `src/constants/copy.ts`, not string literals sprinkled in JSX |
 | **Say it once, briefly** | No subtitles under page titles, no descriptions on self-explanatory cards/tiles, no helper sentences, no status line *and* badge for the same thing. A title + the data is the default; add text only if a user can't act without it |
@@ -152,13 +152,21 @@ separate token class (`type-caption text-muted-foreground`). `h1`–`h6`
 automatically get Montserrat + `text-ink`. The scale is mirrored in
 `TYPOGRAPHY` (`src/constants/design-tokens.ts`).
 
-### Radius (`--radius: 0.375rem`)
+### Shape — one curved system, four radii
+Shape follows **what an element is**, never its size. Concentric: canvas
+20 ⊃ surface 16 ⊃ tile 10, so nested corners stay parallel.
+
 | Class | ≈px | Use |
 |---|---|---|
-| `rounded-md` | 5 | Chips |
-| `rounded-lg` | 6 | Inputs, Items, icon tiles, nav items |
-| `rounded-xl` | 8 | Cards, composer |
-| `rounded-full` | pill | **Buttons, badges, status dots, avatars only** |
+| `rounded-pill` | full | **Anything you press or type into**: buttons, inputs, composer, voice bar, sidebar nav items, tabs, select triggers, chips, badges, avatars, status dots, progress |
+| `rounded-canvas` | 20 | The big sheets: inset workspace canvas (lg+), dialogs |
+| `rounded-surface` | 16 | Containers: cards, chat bubbles, menus, popovers |
+| `rounded-tile` | 10 | Things nested inside a surface: Items, icon tiles, StepFlow tiles, menu items, table row highlight, tooltips, skeletons |
+| `rounded-tail` | 4 | Speech-bubble corner and tooltip arrow only |
+
+✱ Generic radii (`rounded`, `rounded-sm/md/lg/xl/2xl/full`, `rounded-[…]`)
+fail lint. Tokens live in `globals.css` (`--radius-*`) and `RADII`
+(`constants/design-tokens.ts`). New token → restart the dev server.
 
 ## 3. Surface layering
 
@@ -169,6 +177,10 @@ bg-sidebar (grey)  |  bg-canvas (white) — topbar + page
 ```
 - **Left panel grey, working area white.** That split is the primary
   separation in the app — never add a border between them.
+- **Inset canvas (lg+).** The white working area is a sheet with
+  `rounded-canvas` corners and a 12px grey frame (top, right, bottom); the
+  grey sidebar, frame and docked context panel read as one chrome around
+  it. Below `lg` the canvas is full-bleed (no frame) — every pixel counts.
 - Things on the **white canvas** are grey (cards, pattern tiles, composer,
   Sentinel chat bubbles). Things **inside a grey card/panel** are white.
 - Conversation screens (Home, New Request) put content directly on the
@@ -292,8 +304,9 @@ work and adapts — it never walks the user through a fixed stepper.
   answers), *expert review* (explains why). The **Request draft** panel
   fills in as the conversation goes; a one-line work trace shows what was
   checked. Actions belong to Sentinel's latest turn.
-- **Voice and send are always both there**: an ink icon-only voice button
-  next to the red send button, on Home and in the thread.
+- **Voice and send are always both there**: a white (`outline`) icon-only
+  voice button next to the red send button, on Home and in the thread. Never
+  black beside red in one control — red stays the single accent.
   Home's voice opens `/requests/new?voice=1`, which starts listening.
 - **Voice mode** (`Composer onVoice` → `VoiceBar`, `useVoiceConversation`):
   full duplex — the mic stays open while Sentinel speaks and talking over it
@@ -353,7 +366,7 @@ work and adapts — it never walks the user through a fixed stepper.
 | `StatCard` / `StatGrid` | KPI tile (Home, My requests, Monitoring); `tone` for nesting |
 | `ActionBanner` | "Recommended next step" strip + CTAs (black by default) |
 | `ChatBubble` / `ChatThread` | Conversation turns (user = black, Sentinel = grey) |
-| `Composer` | Chat input; `variant: hero pinned`; with `onVoice`, an ink icon-only voice button sits next to send; long placeholders shorten on phones |
+| `Composer` | Chat input; `variant: hero pinned`; with `onVoice`, a white icon-only voice button sits next to send; long placeholders shorten on phones |
 | `StreamingText` | Sentinel replies type in word by word (text mode) or in step with its voice (`wordsPerSecond`); caret while streaming; honours reduced motion |
 | `VoiceBar` | In-call strip replacing the composer: orb, "Voice call" + timer, live transcript, mute, red hang-up |
 | `CallEvent` | Call-log marker in a thread: started / ended (+ duration) / failed, with time |

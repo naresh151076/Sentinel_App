@@ -16,7 +16,8 @@
 4. **MVC**: models = serializable types; mocks only behind controllers;
    pages await controllers and pass props; views are presentational.
 5. **Look & feel**: flat Société Générale style — white/light-grey surfaces,
-   black ink, SG red as a sparing accent, pill buttons, no borders.
+   black ink, SG red as a sparing accent, one curved shape system (pill
+   controls · surface cards · tile nested · canvas sheets), no borders.
 6. **Every device**: mobile-first and verified at 390 / 820 / 1024 / 1440 / 1920 / 2560
    wide (`DESIGN_SYSTEM.md` §4a). Sizes only from the Minor Third type
    scale (§2).

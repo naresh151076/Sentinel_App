@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
  * nested `tone="surface"` / white Items. `muted` = grey tile on the canvas.
  */
 const cardVariants = cva(
-  "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl p-(--card-spacing) text-card-foreground outline-none [--card-spacing:--spacing(4)] md:[--card-spacing:--spacing(6)] data-[size=sm]:[--card-spacing:--spacing(3)] md:data-[size=sm]:[--card-spacing:--spacing(4)] data-[size=lg]:[--card-spacing:--spacing(5)] md:data-[size=lg]:[--card-spacing:--spacing(8)] has-data-[slot=card-footer]:pb-0",
+  "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-surface p-(--card-spacing) text-card-foreground outline-none [--card-spacing:--spacing(4)] md:[--card-spacing:--spacing(6)] data-[size=sm]:[--card-spacing:--spacing(3)] md:data-[size=sm]:[--card-spacing:--spacing(4)] data-[size=lg]:[--card-spacing:--spacing(5)] md:data-[size=lg]:[--card-spacing:--spacing(8)] has-data-[slot=card-footer]:pb-0",
   {
     variants: {
       tone: {

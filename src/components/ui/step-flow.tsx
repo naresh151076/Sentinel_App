@@ -21,7 +21,7 @@ interface StepFlowStep {
 }
 
 const stepVariants = cva(
-  "flex w-full flex-1 flex-col items-center gap-3 rounded-lg px-4 py-5 text-center md:py-6",
+  "flex w-full flex-1 flex-col items-center gap-3 rounded-tile px-4 py-5 text-center md:py-6",
   {
     variants: {
       state: {

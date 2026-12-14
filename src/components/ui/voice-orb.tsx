@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils"
 type VoiceOrbState = "idle" | "listening" | "thinking" | "speaking"
 
 const coreVariants = cva(
-  "relative flex items-center justify-center rounded-full transition-colors duration-300",
+  "relative flex items-center justify-center rounded-pill transition-colors duration-300",
   {
     variants: {
       state: {
@@ -55,8 +55,8 @@ function VoiceOrb({
     >
       {state === "listening" ? (
         <>
-          <span className="absolute inset-0 animate-ping rounded-full bg-primary/25" />
-          <span className="absolute -inset-1.5 rounded-full bg-primary/10" />
+          <span className="absolute inset-0 animate-ping rounded-pill bg-primary/25" />
+          <span className="absolute -inset-1.5 rounded-pill bg-primary/10" />
         </>
       ) : null}
       <span className={coreVariants({ state, size })}>
@@ -66,14 +66,14 @@ function VoiceOrb({
               <span
                 key={index}
                 className={cn(
-                  "h-full w-0.5 origin-center animate-voice-wave rounded-full bg-ink-foreground",
+                  "h-full w-0.5 origin-center animate-voice-wave rounded-pill bg-ink-foreground",
                   delay
                 )}
               />
             ))}
           </span>
         ) : (
-          <span className="size-2 rounded-full bg-ink-foreground/90" />
+          <span className="size-2 rounded-pill bg-ink-foreground/90" />
         )}
       </span>
     </div>

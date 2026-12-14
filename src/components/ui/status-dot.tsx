@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 /** StatusDot — small coloured dot for live / risk / state signals. */
-const statusDotVariants = cva("relative inline-flex shrink-0 rounded-full", {
+const statusDotVariants = cva("relative inline-flex shrink-0 rounded-pill", {
   variants: {
     tone: {
       primary: "bg-primary",

@@ -156,6 +156,20 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* ---- Shape system: four semantic radii (see DESIGN_SYSTEM.md §2) ----
+     pill     anything you press or type into (buttons, inputs, composer,
+              nav items, tabs, selects, chips, badges, avatars, dots)
+     canvas   the big sheets: inset workspace canvas (lg+), dialogs
+     surface  containers: cards, chat bubbles, menus, popovers
+     tile     things nested inside a surface: rows, icon tiles, menu items
+     tail     the speech-bubble corner and tooltip arrow only
+     Concentric: canvas 20 ⊃ surface 16 ⊃ tile 10. Generic sizes
+     (rounded-sm/md/lg/xl/full…) are blocked by lint. */
+  --radius-pill: 9999px;
+  --radius-canvas: 1.25rem;
+  --radius-surface: 1rem;
+  --radius-tile: 0.625rem;
+  --radius-tail: 0.25rem;
 }
 
 :root {

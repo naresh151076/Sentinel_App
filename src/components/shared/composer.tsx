@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { COMPOSER_COPY, VOICE_COPY } from "@/constants/copy";
 import { useBreakpoint } from "@/lib/use-media-query";
 
-const composerVariants = cva("flex items-center gap-2 rounded-xl p-2", {
+const composerVariants = cva("flex items-center gap-2 rounded-pill p-2", {
   variants: {
     variant: {
       hero: "bg-muted p-2.5",
@@ -32,7 +32,8 @@ interface ComposerProps {
 }
 
 /**
- * Chat input: attach · text · voice · send. Voice (ink, icon only) appears
+ * Chat input: attach · text · voice · send. Voice (white circle, icon only — so
+ * red send stays the single accent; no black-beside-red clash) appears
  * when `onVoice` is given and stays next to send, so the user can talk or
  * type at any point. Used by every conversational screen.
  */
@@ -79,7 +80,7 @@ export function Composer({
       {onVoice ? (
         <Button
           type="button"
-          variant="ink"
+          variant="outline"
           size={isHero ? "icon-lg" : "icon"}
           aria-label={VOICE_COPY.start}
           title={VOICE_COPY.start}

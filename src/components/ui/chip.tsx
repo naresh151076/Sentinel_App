@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
  * e.g. request tags or metadata sources. For status use Badge instead.
  */
 const chipVariants = cva(
-  "inline-flex w-fit items-center gap-1.5 rounded-md font-semibold whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex w-fit items-center gap-1.5 rounded-pill font-semibold whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       tone: {
